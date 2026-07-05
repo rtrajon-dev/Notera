@@ -24,10 +24,7 @@ class NoteService {
   }
 
   /// Create — adds a new note document.
-  Future<void> addNote({
-    required String title,
-    required String description,
-  }) {
+  Future<void> addNote({required String title, required String description}) {
     final note = Note(id: '', title: title, description: description);
     return _notes.add(note.toMap(isNew: true));
   }

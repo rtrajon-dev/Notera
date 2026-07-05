@@ -57,5 +57,5 @@ class NotesController extends StateNotifier<AsyncValue<void>> {
 
 final notesControllerProvider =
     StateNotifierProvider<NotesController, AsyncValue<void>>(
-  (ref) => NotesController(ref.watch(noteServiceProvider)),
-);
+      (ref) => NotesController(ref.watch(noteServiceProvider)),
+    );

@@ -13,8 +13,11 @@ class EmptyNotesView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.sticky_note_2_outlined,
-              size: 72, color: AppColors.textSecondary),
+          const Icon(
+            Icons.sticky_note_2_outlined,
+            size: 72,
+            color: AppColors.textSecondary,
+          ),
           const SizedBox(height: 16),
           Text('No notes yet', style: AppTextStyles.title),
           const SizedBox(height: 8),

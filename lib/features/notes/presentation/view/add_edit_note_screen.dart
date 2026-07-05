@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../global_widgets/app_snack_bar.dart';
+import '../../../../global_widgets/confirmation_dialog.dart';
 import '../../../../global_widgets/primary_button.dart';
 import '../../domain/models/note.dart';
 import '../viewmodel/notes_viewmodel.dart';
@@ -26,12 +27,19 @@ class _AddEditNoteScreenState extends ConsumerState<AddEditNoteScreen> {
   late final TextEditingController _titleController;
   late final TextEditingController _descriptionController;
 
+  late final String _initialTitle;
+  late final String _initialDescription;
+  bool _isDirty = false;
+
   @override
   void initState() {
     super.initState();
-    _titleController = TextEditingController(text: widget.note?.title ?? '');
-    _descriptionController =
-        TextEditingController(text: widget.note?.description ?? '');
+    _initialTitle = widget.note?.title ?? '';
+    _initialDescription = widget.note?.description ?? '';
+    _titleController = TextEditingController(text: _initialTitle);
+    _descriptionController = TextEditingController(text: _initialDescription);
+    _titleController.addListener(_onFieldChanged);
+    _descriptionController.addListener(_onFieldChanged);
   }
 
   @override
@@ -41,10 +49,32 @@ class _AddEditNoteScreenState extends ConsumerState<AddEditNoteScreen> {
     super.dispose();
   }
 
+  /// Tracks whether the form differs from its initial values, so we only guard
+  /// the back navigation when there are genuinely unsaved edits.
+  void _onFieldChanged() {
+    final dirty =
+        _titleController.text != _initialTitle ||
+        _descriptionController.text != _initialDescription;
+    if (dirty != _isDirty) setState(() => _isDirty = dirty);
+  }
+
+  /// Asks the user to confirm before discarding unsaved changes.
+  Future<bool> _confirmDiscard() {
+    return ConfirmationDialog.show(
+      context,
+      title: 'Discard changes?',
+      message: 'Your unsaved changes will be lost.',
+      confirmLabel: 'Discard',
+      cancelLabel: 'Keep editing',
+    );
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final ok = await ref.read(notesControllerProvider.notifier).saveNote(
+    final ok = await ref
+        .read(notesControllerProvider.notifier)
+        .saveNote(
           existing: widget.note,
           title: _titleController.text.trim(),
           description: _descriptionController.text.trim(),
@@ -67,51 +97,60 @@ class _AddEditNoteScreenState extends ConsumerState<AddEditNoteScreen> {
     // Reflect the controller's loading state on the Save button.
     final isSaving = ref.watch(notesControllerProvider).isLoading;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.isEditing ? 'Edit Note' : 'Add Note',
-          style: AppTextStyles.title,
+    return PopScope(
+      // Allow leaving freely unless there are unsaved edits.
+      canPop: !_isDirty,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
+        final shouldDiscard = await _confirmDiscard();
+        if (shouldDiscard && context.mounted) context.pop();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            widget.isEditing ? 'Edit Note' : 'Add Note',
+            style: AppTextStyles.title,
+          ),
         ),
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Title', style: AppTextStyles.noteTitle),
-                const SizedBox(height: 8),
-                TextFormField(
-                  controller: _titleController,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    hintText: 'Enter a title',
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Title', style: AppTextStyles.noteTitle),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _titleController,
+                    textInputAction: TextInputAction.next,
+                    decoration: const InputDecoration(
+                      hintText: 'Enter a title',
+                    ),
+                    validator: (value) =>
+                        (value == null || value.trim().isEmpty)
+                        ? 'Title cannot be empty'
+                        : null,
                   ),
-                  validator: (value) =>
-                      (value == null || value.trim().isEmpty)
-                          ? 'Title cannot be empty'
-                          : null,
-                ),
-                const SizedBox(height: 20),
-                const Text('Description', style: AppTextStyles.noteTitle),
-                const SizedBox(height: 8),
-                TextFormField(
-                  controller: _descriptionController,
-                  maxLines: 6,
-                  decoration: const InputDecoration(
-                    hintText: 'Write your note...',
+                  const SizedBox(height: 20),
+                  const Text('Description', style: AppTextStyles.noteTitle),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _descriptionController,
+                    maxLines: 6,
+                    decoration: const InputDecoration(
+                      hintText: 'Write your note...',
+                    ),
                   ),
-                ),
-                const Spacer(),
-                PrimaryButton(
-                  label: widget.isEditing ? 'Update Note' : 'Save Note',
-                  isLoading: isSaving,
-                  onPressed: _save,
-                ),
-              ],
+                  const Spacer(),
+                  PrimaryButton(
+                    label: widget.isEditing ? 'Update Note' : 'Save Note',
+                    isLoading: isSaving,
+                    onPressed: _save,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

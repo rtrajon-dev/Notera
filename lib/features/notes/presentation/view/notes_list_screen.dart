@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../global_widgets/app_snack_bar.dart';
 import '../../../../global_widgets/confirmation_dialog.dart';
@@ -28,9 +29,9 @@ class NotesListScreen extends ConsumerWidget {
     );
     if (!confirmed || !context.mounted) return;
 
-    final ok = await ref.read(notesControllerProvider.notifier).deleteNote(
-          note.id,
-        );
+    final ok = await ref
+        .read(notesControllerProvider.notifier)
+        .deleteNote(note.id);
     if (!context.mounted) return;
     ok
         ? AppSnackBar.success(context, 'Note deleted')
@@ -42,9 +43,7 @@ class NotesListScreen extends ConsumerWidget {
     final notesAsync = ref.watch(notesStreamProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('My Notes', style: AppTextStyles.title),
-      ),
+      appBar: AppBar(title: Text('My Notes', style: AppTextStyles.title)),
       floatingActionButton: FloatingActionButton(
         onPressed: () => context.pushNamed(AppRoutes.addEditNoteName),
         child: const Icon(Icons.add),
@@ -68,13 +67,33 @@ class NotesListScreen extends ConsumerWidget {
             itemCount: notes.length,
             itemBuilder: (context, index) {
               final note = notes[index];
-              return NoteCard(
-                note: note,
-                onTap: () => context.pushNamed(
-                  AppRoutes.addEditNoteName,
-                  extra: note,
+              return Dismissible(
+                key: ValueKey(note.id),
+                direction: DismissDirection.endToStart,
+                // Show the confirm dialog and delete on confirm, but always
+                // return false: the Firestore stream removes the item on the
+                // next snapshot, so we never let Dismissible drop it itself
+                // (which would assert "dismissed widget still in tree").
+                confirmDismiss: (_) async {
+                  await _confirmDelete(context, ref, note);
+                  return false;
+                },
+                background: Container(
+                  alignment: Alignment.centerRight,
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.only(right: 24),
+                  decoration: BoxDecoration(
+                    color: AppColors.danger,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Icon(Icons.delete, color: Colors.white),
                 ),
-                onDelete: () => _confirmDelete(context, ref, note),
+                child: NoteCard(
+                  note: note,
+                  onTap: () =>
+                      context.pushNamed(AppRoutes.addEditNoteName, extra: note),
+                  onDelete: () => _confirmDelete(context, ref, note),
+                ),
               );
             },
           );
