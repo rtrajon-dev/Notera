@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "110655660784",
+    "project_id": "notera-d3779",
+    "storage_bucket": "notera-d3779.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:110655660784:android:ccc360a98377831de55835",
+        "android_client_info": {
+          "package_name": "com.example.notera"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBhWuNZdVr61Lwt2URrG1xr-JbAp4G5bMQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
