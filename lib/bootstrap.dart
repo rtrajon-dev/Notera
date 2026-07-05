@@ -27,9 +27,5 @@ Future<void> bootstrap() async {
     debugPrint('[Bootstrap] Firebase initialization failed: $e');
   }
 
-  runApp(
-    const ProviderScope(
-      child: NoteraApp(),
-    ),
-  );
+  runApp(const ProviderScope(child: NoteraApp()));
 }
