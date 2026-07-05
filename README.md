@@ -93,8 +93,8 @@ guarantees everyone builds with **Flutter 3.41.7** regardless of their global se
 ### 1. Clone
 
 ```bash
-git clone <your-repo-url>
-cd notera
+git clone https://github.com/rtrajon-dev/Notera.git
+cd Notera
 ```
 
 ### 2. Install dependencies

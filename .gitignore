@@ -47,5 +47,5 @@ app.*.map.json
 # FVM Version Cache
 .fvm/
 
-# Project docs not to be pushed
-SRS.md
+# Claude Code tooling artifact (not part of the app)
+skills-lock.json
