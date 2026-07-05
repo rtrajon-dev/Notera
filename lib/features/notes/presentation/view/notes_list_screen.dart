@@ -92,7 +92,6 @@ class NotesListScreen extends ConsumerWidget {
                   note: note,
                   onTap: () =>
                       context.pushNamed(AppRoutes.addEditNoteName, extra: note),
-                  onDelete: () => _confirmDelete(context, ref, note),
                 ),
               );
             },

@@ -69,6 +69,31 @@ class _AddEditNoteScreenState extends ConsumerState<AddEditNoteScreen> {
     );
   }
 
+  /// Deletes the current note (edit mode only) after confirmation, then returns
+  /// to the list. Uses a direct pop so it isn't blocked by the discard guard.
+  Future<void> _delete() async {
+    final note = widget.note;
+    if (note == null) return;
+
+    final confirmed = await ConfirmationDialog.show(
+      context,
+      title: 'Delete note',
+      message: 'Are you sure you want to delete "${note.title}"?',
+    );
+    if (!confirmed || !mounted) return;
+
+    final ok = await ref
+        .read(notesControllerProvider.notifier)
+        .deleteNote(note.id);
+    if (!mounted) return;
+    if (ok) {
+      AppSnackBar.success(context, 'Note deleted');
+      context.pop();
+    } else {
+      AppSnackBar.error(context, 'Failed to delete note');
+    }
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -111,6 +136,14 @@ class _AddEditNoteScreenState extends ConsumerState<AddEditNoteScreen> {
             widget.isEditing ? 'Edit Note' : 'Add Note',
             style: AppTextStyles.title,
           ),
+          actions: [
+            if (widget.isEditing)
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                tooltip: 'Delete',
+                onPressed: _delete,
+              ),
+          ],
         ),
         body: SafeArea(
           child: Padding(
